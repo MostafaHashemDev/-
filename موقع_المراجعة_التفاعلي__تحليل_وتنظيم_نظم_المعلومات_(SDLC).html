@@ -1,0 +1,2503 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>مراجعة ليلة الامتحان: تحليل وتنظيم نظم المعلومات (SDLC)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Briefing Style Palette & Surface Tokens */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --button-outline: #c8c4b8;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --secondary-soft: #e7eff2;
+      --tertiary: #785008;
+      --tertiary-soft: #f5e6c4;
+      --error: #b42318;
+      --error-soft: #fdeceb;
+      --on-error: #ffffff;
+
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts (Arabic-first with Briefing serif/sans/mono pairing) */
+      --font-headline: 'Noto Naskh Arabic', serif;
+      --font-body: 'IBM Plex Sans Arabic', sans-serif;
+      --font-label: 'IBM Plex Sans Arabic', 'Geist Mono', monospace;
+      --font-mono: 'Geist Mono', monospace;
+
+      /* Shape & Style Effects */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --row-rule: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: 0;
+      --label-tracking: 0;
+
+      /* 3. Shared Foundation Tokens */
+      --positive: #2b6e52;
+      --positive-soft: #e6f2ec;
+      --warning: #785008;
+      --warning-soft: #f5e6c4;
+      --focus: #1f4e5f;
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2rem, 1.35rem + 2.4vw, 3.125rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing Scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; scroll-behavior: smooth; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    a {
+      color: var(--secondary);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 0.2em;
+    }
+
+    a:hover {
+      color: var(--on-surface);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1160px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .page-grid * { min-width: 0; }
+
+    /* Briefing Dossier Header & Section Bars */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .dossier-bar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: none;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: var(--label-tracking);
+      text-transform: none;
+    }
+
+    .mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: lining-nums tabular-nums;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Typography */
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: var(--heading-tracking);
+      margin: 0;
+      color: var(--on-surface);
+      max-width: 24ch;
+    }
+
+    .standfirst {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin: var(--space-sm) 0 var(--space-lg);
+      max-width: 60ch;
+      line-height: 1.5;
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    .section-deck {
+      font-size: var(--body-size);
+      font-weight: 500;
+      color: var(--secondary);
+      margin: 0 0 var(--space-lg);
+      max-width: 65ch;
+    }
+
+    .sub-heading {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 65ch;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Quick Jump Navigation Strip */
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      border-top: var(--row-rule);
+      border-bottom: var(--row-rule);
+      margin-bottom: var(--space-lg);
+    }
+
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .jump-link:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    /* Crisp White Figure Cards */
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .metric-tile {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .metric-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+
+    .metric-hint {
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      margin-top: var(--space-xs);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--secondary);
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Asymmetric Editorial Grid */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+
+    .index-num {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+      direction: ltr;
+    }
+
+    .tag-amber {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--tertiary-soft);
+      color: var(--tertiary);
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    .tag-positive {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--positive-soft);
+      color: var(--positive);
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: var(--label-size);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--button-outline);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .btn-accent {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary-container);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: var(--tertiary-soft);
+      border-color: var(--tertiary);
+    }
+
+    .btn-positive {
+      background: var(--positive-soft);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+
+    /* Lists & Tables */
+    .clean-list {
+      margin: 0;
+      padding-inline-start: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .clean-list li::marker {
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.95rem;
+    }
+
+    thead th {
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--row-rule);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* SDLC Interactive Lifecycle Explorer */
+    .sdlc-explorer {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .sdlc-diagram-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .sdlc-step-pills {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .stage-tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: right;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .stage-tab-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .stage-tab-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .stage-tab-btn.is-active .index-num {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .stage-tab-btn.is-done {
+      box-shadow: inset 0 -3px 0 var(--positive);
+    }
+
+    .stage-tab-title {
+      font-weight: 700;
+      font-size: 0.875rem;
+      line-height: 1.3;
+    }
+
+    .stage-spotlight-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .stage-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--row-rule);
+    }
+
+    .stage-io-box {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .stage-io-item-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .exam-trap-box {
+      background: var(--tertiary-soft);
+      border-inline-start: 4px solid var(--tertiary);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      margin-top: var(--space-md);
+    }
+
+    .exam-trap-title {
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Full 6-Stage Summary Grid (always visible in scroll flow) */
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .stage-summary-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .stage-summary-card.is-reviewed {
+      border-color: var(--positive);
+      box-shadow: inset 0 3px 0 var(--positive);
+    }
+
+    .stage-summary-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* SVG Diagram Styling */
+    .svg-flow-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: var(--space-sm) 0;
+    }
+
+    .sdlc-svg {
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+      display: block;
+    }
+
+    .svg-node-box {
+      fill: var(--surface-container-low);
+      stroke: var(--outline-variant);
+      stroke-width: 1.5;
+      transition: fill var(--dur-micro) var(--ease-out), stroke var(--dur-micro) var(--ease-out);
+      cursor: pointer;
+    }
+
+    .svg-node-group.is-active .svg-node-box {
+      fill: var(--primary);
+      stroke: var(--primary);
+    }
+
+    .svg-node-group.is-reviewed .svg-node-box {
+      stroke: var(--positive);
+      stroke-width: 2;
+    }
+
+    .svg-node-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--secondary);
+    }
+
+    .svg-node-group.is-active .svg-node-num {
+      fill: var(--primary-container);
+    }
+
+    .svg-node-title {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      fill: var(--on-surface);
+    }
+
+    .svg-node-group.is-active .svg-node-title {
+      fill: var(--on-primary);
+    }
+
+    .svg-arrow {
+      stroke: var(--on-surface-variant);
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    .svg-feedback-arc {
+      stroke: var(--data-2);
+      stroke-width: 1.75;
+      stroke-dasharray: 5 4;
+      fill: none;
+    }
+
+    /* Comparison Controls & Cards */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .filter-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .filter-btn:hover {
+      background: var(--surface-container);
+    }
+
+    .filter-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .comparison-stack {
+      display: grid;
+      gap: var(--space-xl);
+    }
+
+    .comparison-block {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .comparison-block.is-hidden {
+      display: none;
+    }
+
+    .two-col-compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .three-col-compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .compare-subcard {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .compare-subcard-accent-1 {
+      border-top: 3px solid var(--data-1);
+    }
+
+    .compare-subcard-accent-2 {
+      border-top: 3px solid var(--data-2);
+    }
+
+    .compare-subcard-accent-3 {
+      border-top: 3px solid var(--data-3);
+    }
+
+    .conversion-timeline-bar {
+      display: grid;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+      padding: var(--space-sm);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+    }
+
+    .timeline-track {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .t-seg {
+      height: 10px;
+      border-radius: var(--badge-radius);
+    }
+
+    .t-old { background: var(--data-context); }
+    .t-new { background: var(--data-1); }
+    .t-grad { background: var(--data-3); }
+
+    /* Coding Properties Mini Strip */
+    .six-props-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .prop-chip {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .prop-chip strong {
+      display: block;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+      font-size: 0.9375rem;
+    }
+
+    .prop-chip span {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      display: block;
+      line-height: 1.45;
+    }
+
+    /* Interactive Flashcards */
+    .flashcard-stage {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .flashcard-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .flashcard-card {
+      width: 100%;
+      min-height: 240px;
+      background: var(--background);
+      border: var(--section-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      cursor: pointer;
+      text-align: right;
+      transition: background-color var(--dur-short) var(--ease-in-out), border-color var(--dur-short) var(--ease-in-out);
+    }
+
+    .flashcard-card:hover {
+      background: var(--surface-container);
+    }
+
+    .flashcard-card.is-flipped {
+      background: var(--secondary-soft);
+      border-color: var(--secondary);
+    }
+
+    .flashcard-q {
+      font-family: var(--font-headline);
+      font-size: clamp(1.25rem, 1.05rem + 0.75vw, 1.65rem);
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.35;
+    }
+
+    .flashcard-a {
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      line-height: 1.65;
+      font-weight: 500;
+    }
+
+    .flashcard-footer-hint {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      border-top: var(--row-rule);
+      padding-top: var(--space-sm);
+    }
+
+    .flashcard-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Exam Drill Quiz */
+    .quiz-shell {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .quiz-summary-bar {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .quiz-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .quiz-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .quiz-card.is-hidden {
+      display: none;
+    }
+
+    .quiz-q-title {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .quiz-option-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      text-align: right;
+      cursor: pointer;
+      color: var(--on-surface);
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-option-btn:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .quiz-option-btn.is-correct {
+      background: var(--positive-soft);
+      border-color: var(--positive);
+      color: var(--positive);
+      font-weight: 700;
+    }
+
+    .quiz-option-btn.is-wrong {
+      background: var(--error-soft);
+      border-color: var(--error);
+      color: var(--error);
+      font-weight: 700;
+    }
+
+    .quiz-feedback {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .quiz-feedback.is-visible {
+      display: block;
+    }
+
+    .quiz-feedback.is-correct {
+      background: var(--positive-soft);
+      color: var(--positive);
+      border-inline-start: 4px solid var(--positive);
+    }
+
+    .quiz-feedback.is-wrong {
+      background: var(--error-soft);
+      color: var(--error);
+      border-inline-start: 4px solid var(--error);
+    }
+
+    .option-letter {
+      font-weight: 700;
+      color: var(--secondary);
+      flex-shrink: 0;
+    }
+
+    /* Footer Sources */
+    .sources-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    /* Inline Confirmation Message */
+    .inline-status-note {
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .sdlc-step-pills {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .stage-spotlight-grid,
+      .split-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .sdlc-step-pills {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .figure-card,
+      .comparison-block,
+      .flashcard-stage,
+      .quiz-card {
+        padding: var(--space-md);
+      }
+      .flashcard-card {
+        padding: var(--space-lg) var(--space-md);
+        min-height: 200px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HEADER / OPENING DOSSIER -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-group">
+          <span class="dossier-pill">مراجعة ليلة الامتحان</span>
+          <span class="dossier-meta">تحليل وتنظيم نظم المعلومات · المراحل الست لدورة حياة النظام (<bdi dir="ltr">SDLC</bdi>)</span>
+        </div>
+        <span class="dossier-meta" id="saved-status-indicator">تقدّمك يُحفظ تلقائياً</span>
+      </div>
+
+      <h1 class="hero-title">دورة حياة تطوير النظام: الدليل الشامل ليلة الامتحان</h1>
+      <p class="standfirst">خريطة مراجعة مركّزة تغطي الأساسيات المفاهيمية، المراحل الست من دراسة النظام القائم حتى الصيانة، المقارنات الحاسمة، بطاقات الاسترجاع السريع، وبنك أسئلة التدريب مع التصحيح الفوري.</p>
+
+      <nav class="jump-nav" aria-label="أقسام المراجعة">
+        <a class="jump-link" href="#foundations"><span class="mono-num">01</span> الأساسيات ونظرية النظم</a>
+        <a class="jump-link" href="#sdlc-stages"><span class="mono-num">02</span> المراحل الست (<bdi dir="ltr">SDLC</bdi>)</a>
+        <a class="jump-link" href="#comparisons"><span class="mono-num">03</span> المقارنات السريعة</a>
+        <a class="jump-link" href="#flashcards"><span class="mono-num">04</span> بطاقات المراجعة</a>
+        <a class="jump-link" href="#exam-quiz"><span class="mono-num">05</span> أسئلة التدريب للامتحان</a>
+      </nav>
+
+      <!-- Live Study Progress Strip -->
+      <section class="metrics-strip" aria-label="ملخص تقدم المراجعة">
+        <div class="metric-tile">
+          <span class="metric-label">مراحل <bdi dir="ltr">SDLC</bdi> التي تمت مراجعتها</span>
+          <span class="metric-value mono-num" id="stat-stages-count">0 / 6</span>
+          <span class="metric-hint" id="stat-stages-hint">ابدأ بتعليم المراحل التي راجعتها</span>
+          <div class="progress-bar-track" aria-hidden="true">
+            <div class="progress-bar-fill" id="stat-stages-bar"></div>
+          </div>
+        </div>
+
+        <div class="metric-tile">
+          <span class="metric-label">بطاقات الاسترجاع المتقنة</span>
+          <span class="metric-value mono-num" id="stat-cards-count">0 / 12</span>
+          <span class="metric-hint" id="stat-cards-hint">اقلب البطاقة ثم علّمها كمتقنة</span>
+          <div class="progress-bar-track" aria-hidden="true">
+            <div class="progress-bar-fill" id="stat-cards-bar"></div>
+          </div>
+        </div>
+
+        <div class="metric-tile">
+          <span class="metric-label">نتيجة التدريب السريع</span>
+          <span class="metric-value mono-num" id="stat-quiz-score">0 / 12</span>
+          <span class="metric-hint" id="stat-quiz-hint">لم تبدأ الاختبار بعد</span>
+          <div class="progress-bar-track" aria-hidden="true">
+            <div class="progress-bar-fill" id="stat-quiz-bar"></div>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <!-- SECTION 01: FOUNDATIONS -->
+    <section id="foundations" aria-labelledby="foundations-title">
+      <div class="dossier-bar">
+        <div class="dossier-bar-group">
+          <span class="dossier-pill">القسم <span class="mono-num">01</span></span>
+          <span class="dossier-meta">مدخل أساسي قبل المراحل الست</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading" id="foundations-title">ثلاثة مفاهيم تفتح لك أسئلة التمهيد في الامتحان</h2>
+      <p class="section-deck">قبل الانتقال إلى مراحل دورة حياة النظام، يتكرر في الأسئلة التمهيدية التمييز الدقيق بين البيانات والمعلومات، وعناصر نظرية النظم الثلاثة، ومكونات نظام المعلومات المحوسب الخمسة.</p>
+
+      <div class="split-grid">
+        <div class="figure-card">
+          <h3 class="sub-heading">أولاً: الفرق بين البيانات (<bdi dir="ltr">Data</bdi>) والمعلومات (<bdi dir="ltr">Information</bdi>)</h3>
+          <div class="two-col-compare">
+            <div class="compare-subcard compare-subcard-accent-1">
+              <span class="index-num">المدخل الخام</span>
+              <strong>البيانات (<bdi dir="ltr">Data</bdi>)</strong>
+              <p>المادة الخام التي تُستخرج منها المعلومات، أو هي الحقائق عن الأشياء في صورة غير مرتبة وغير متكاملة أو منظمة (مثل درجات مفردة أو أسماء غير مصنفة).</p>
+            </div>
+            <div class="compare-subcard compare-subcard-accent-3">
+              <span class="index-num">ناتج المعالجة</span>
+              <strong>المعلومات (<bdi dir="ltr">Information</bdi>)</strong>
+              <p>البيانات التي تمت معالجتها للاستفادة منها في دعم القرار أو زيادة المعرفة؛ أي حقائق في صورة مرتبة ومتكاملة ومنظمة وتخدم الغرض منها (مثل كشف الدرجات النهائي).</p>
+            </div>
+          </div>
+
+          <h3 class="sub-heading" style="margin-top: var(--space-lg);">ثانياً: نظرية النظم (<bdi dir="ltr">Systems Theory</bdi>)</h3>
+          <p>النظام هو مجموعة من العناصر المتفاعلة والمترابطة التي تعمل معاً في ظل حدود معينة لتحقيق هدف مشترك. وتقوم نظرية النظم على ثلاثة عناصر رئيسية:</p>
+          <ol class="clean-list">
+            <li><strong>تصميم النظام لتحقيق هدف معين:</strong> كل نظام يوجد ليؤدي غاية محددة.</li>
+            <li><strong>وجود أجزاء أو عناصر للنظام:</strong> مكونات فرعية تشكّل بنية النظام.</li>
+            <li><strong>وجود علاقات تفاعلية بين أجزاء النظام:</strong> ترابط وتأثير متبادل بين العناصر.</li>
+          </ol>
+        </div>
+
+        <aside class="aside-box" aria-label="عناصر نظام المعلومات المحوسب">
+          <span class="tag-amber">خماسية <bdi dir="ltr">CBIS</bdi></span>
+          <h3 class="sub-heading" style="margin-top: var(--space-sm);">عناصر نظام المعلومات المحوسب الخمسة</h3>
+          <p>يتكون أي نظام معلومات محوسب (<bdi dir="ltr">CBIS</bdi>) من خمسة عناصر متكاملة:</p>
+          <ol class="clean-list">
+            <li><strong>العتاد (<bdi dir="ltr">Hardware</bdi>):</strong> الأجهزة والمعدات المادية.</li>
+            <li><strong>البرمجيات (<bdi dir="ltr">Software</bdi>):</strong> البرامج والتطبيقات التي تدير المعالجة.</li>
+            <li><strong>البيانات (<bdi dir="ltr">Data</bdi>):</strong> الحقائق والملفات المخزنة.</li>
+            <li><strong>الأفراد (<bdi dir="ltr">People</bdi>):</strong> المستخدمون ومحللو النظم والمبرمجون.</li>
+            <li><strong>الإجراءات (<bdi dir="ltr">Procedures</bdi>):</strong> القواعد والخطوات المنظمة للعمل.</li>
+          </ol>
+          <div class="exam-trap-box">
+            <div class="exam-trap-title">تشبيه مهم في المقرر</div>
+            <p>دورة حياة النظام تشبه الكائن الحي: يولد، وينمو، ثم يموت عندما يعجز عن مواكبة متطلبات المؤسسة رغم الصيانة.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 02: THE 6 STAGES OF SDLC -->
+    <section id="sdlc-stages" aria-labelledby="sdlc-title">
+      <div class="dossier-bar">
+        <div class="dossier-bar-group">
+          <span class="dossier-pill">القسم <span class="mono-num">02</span></span>
+          <span class="dossier-meta">المراحل الست لدورة حياة تطوير النظام</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading" id="sdlc-title">كل مرحلة تُسلّم التالية مخرجاتها حتى يصل النظام إلى الصيانة</h2>
+      <p class="section-deck">انقر على أي مرحلة في المخطط التفاعلي لاستعراض مدخلاتها ومخرجاتها ومثالها التطبيقي (نظام تسجيل الطلاب بالجامعة) وفخّها الامتحاني، كما تجد ملخص المراحل الست كاملاً بالأسفل للمراجعة السريعة.</p>
+
+      <div class="sdlc-explorer">
+        <div class="sdlc-diagram-card">
+          <!-- Vector Flow Schematic -->
+          <div class="svg-flow-wrap" aria-label="مخطط تفاعلي لتسلسل المراحل الست والتغذية الارتدادية">
+            <svg class="sdlc-svg" viewBox="0 0 960 155" role="img" aria-label="المراحل الست لدورة حياة النظام">
+              <defs>
+                <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--on-surface-variant)"></path>
+                </marker>
+                <marker id="arrow-feedback" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-2)"></path>
+                </marker>
+              </defs>
+
+              <!-- RTL ordering: Stage 1 on the right (x=805) to Stage 6 on the left (x=15) -->
+              <g class="svg-node-group is-active" id="svg-node-0" onclick="selectStage(0)" tabindex="0" role="button" aria-label="المرحلة الأولى: دراسة النظام القائم">
+                <rect class="svg-node-box" x="805" y="20" width="140" height="72" rx="6"></rect>
+                <text class="svg-node-num" x="930" y="42" text-anchor="start">01</text>
+                <text class="svg-node-title" x="875" y="68" text-anchor="middle">دراسة النظام القائم</text>
+              </g>
+              <line class="svg-arrow" x1="805" y1="56" x2="787" y2="56" marker-end="url(#arrow-head)"></line>
+
+              <g class="svg-node-group" id="svg-node-1" onclick="selectStage(1)" tabindex="0" role="button" aria-label="المرحلة الثانية: التحليل">
+                <rect class="svg-node-box" x="647" y="20" width="140" height="72" rx="6"></rect>
+                <text class="svg-node-num" x="772" y="42" text-anchor="start">02</text>
+                <text class="svg-node-title" x="717" y="68" text-anchor="middle">التحليل</text>
+              </g>
+              <line class="svg-arrow" x1="647" y1="56" x2="629" y2="56" marker-end="url(#arrow-head)"></line>
+
+              <g class="svg-node-group" id="svg-node-2" onclick="selectStage(2)" tabindex="0" role="button" aria-label="المرحلة الثالثة: التصميم">
+                <rect class="svg-node-box" x="489" y="20" width="140" height="72" rx="6"></rect>
+                <text class="svg-node-num" x="614" y="42" text-anchor="start">03</text>
+                <text class="svg-node-title" x="559" y="68" text-anchor="middle">تصميم النظام الجديد</text>
+              </g>
+              <line class="svg-arrow" x1="489" y1="56" x2="471" y2="56" marker-end="url(#arrow-head)"></line>
+
+              <g class="svg-node-group" id="svg-node-3" onclick="selectStage(3)" tabindex="0" role="button" aria-label="المرحلة الرابعة: الإقامة">
+                <rect class="svg-node-box" x="331" y="20" width="140" height="72" rx="6"></rect>
+                <text class="svg-node-num" x="456" y="42" text-anchor="start">04</text>
+                <text class="svg-node-title" x="401" y="68" text-anchor="middle">إقامة النظام الجديد</text>
+              </g>
+              <line class="svg-arrow" x1="331" y1="56" x2="313" y2="56" marker-end="url(#arrow-head)"></line>
+
+              <g class="svg-node-group" id="svg-node-4" onclick="selectStage(4)" tabindex="0" role="button" aria-label="المرحلة الخامسة: التنفيذ والتقييم">
+                <rect class="svg-node-box" x="173" y="20" width="140" height="72" rx="6"></rect>
+                <text class="svg-node-num" x="298" y="42" text-anchor="start">05</text>
+                <text class="svg-node-title" x="243" y="68" text-anchor="middle">التنفيذ والتقييم</text>
+              </g>
+              <line class="svg-arrow" x1="173" y1="56" x2="155" y2="56" marker-end="url(#arrow-head)"></line>
+
+              <g class="svg-node-group" id="svg-node-5" onclick="selectStage(5)" tabindex="0" role="button" aria-label="المرحلة السادسة: الصيانة">
+                <rect class="svg-node-box" x="15" y="20" width="140" height="72" rx="6"></rect>
+                <text class="svg-node-num" x="140" y="42" text-anchor="start">06</text>
+                <text class="svg-node-title" x="85" y="68" text-anchor="middle">صيانة النظام</text>
+              </g>
+
+              <!-- Feedback loop from stage 6 back to earlier stages -->
+              <path class="svg-feedback-arc" d="M 85 92 L 85 128 L 875 128 L 875 94" marker-end="url(#arrow-feedback)"></path>
+              <text x="480" y="146" text-anchor="middle" font-family="var(--font-body)" font-size="12" font-weight="700" fill="var(--tertiary)">التغذية الارتدادية (<tspan direction="ltr">Feedback</tspan>): الاستفادة من مخرجات النظام والرقابة المستمرة لتوجيه الصيانة والتعديل</text>
+            </svg>
+          </div>
+
+          <!-- Interactive Stage Selector Pills -->
+          <div class="sdlc-step-pills" role="group" aria-label="اختيار المرحلة">
+            <button type="button" class="stage-tab-btn is-active" id="stage-pill-0" onclick="selectStage(0)">
+              <span class="index-num">01</span>
+              <span class="stage-tab-title">دراسة النظام القائم</span>
+            </button>
+            <button type="button" class="stage-tab-btn" id="stage-pill-1" onclick="selectStage(1)">
+              <span class="index-num">02</span>
+              <span class="stage-tab-title">التحليل</span>
+            </button>
+            <button type="button" class="stage-tab-btn" id="stage-pill-2" onclick="selectStage(2)">
+              <span class="index-num">03</span>
+              <span class="stage-tab-title">تصميم النظام</span>
+            </button>
+            <button type="button" class="stage-tab-btn" id="stage-pill-3" onclick="selectStage(3)">
+              <span class="index-num">04</span>
+              <span class="stage-tab-title">إقامة النظام</span>
+            </button>
+            <button type="button" class="stage-tab-btn" id="stage-pill-4" onclick="selectStage(4)">
+              <span class="index-num">05</span>
+              <span class="stage-tab-title">التنفيذ والتقييم</span>
+            </button>
+            <button type="button" class="stage-tab-btn" id="stage-pill-5" onclick="selectStage(5)">
+              <span class="index-num">06</span>
+              <span class="stage-tab-title">صيانة النظام</span>
+            </button>
+          </div>
+
+          <!-- Spotlight Panel -->
+          <div id="stage-spotlight" aria-live="polite"></div>
+        </div>
+
+        <!-- Always-Visible 6-Stage Complete Grid in Scroll Flow -->
+        <div>
+          <h3 class="sub-heading">ملخص المراحل الست في نظرة واحدة (قابل للتعليم كمُراجَع)</h3>
+          <div class="stages-grid" id="all-stages-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: RAPID EXAM COMPARISONS -->
+    <section id="comparisons" aria-labelledby="comparisons-title">
+      <div class="dossier-bar">
+        <div class="dossier-bar-group">
+          <span class="dossier-pill">القسم <span class="mono-num">03</span></span>
+          <span class="dossier-meta">مقارنات ليلة الامتحان</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading" id="comparisons-title">أربع مقارنات سريعة تحسم أسئلة الصح والخطأ والاختيار من متعدد</h2>
+      <p class="section-deck">تصفّح المقارنات الأربع أو صفّها للتركيز على محور محدد قبل الاختبار.</p>
+
+      <div class="filter-bar" role="group" aria-label="تصفية المقارنات">
+        <button type="button" class="filter-btn is-active" id="cmp-filter-all" onclick="filterComparisons('all')">عرض كل المقارنات (4)</button>
+        <button type="button" class="filter-btn" id="cmp-filter-feasibility" onclick="filterComparisons('feasibility')">الجدوى الفنية والاقتصادية</button>
+        <button type="button" class="filter-btn" id="cmp-filter-classification" onclick="filterComparisons('classification')">التصنيف الوجهي والهرمي</button>
+        <button type="button" class="filter-btn" id="cmp-filter-conversion" onclick="filterComparisons('conversion')">استراتيجيات التحول</button>
+        <button type="button" class="filter-btn" id="cmp-filter-maintenance" onclick="filterComparisons('maintenance')">مستويات الصيانة وجانباها</button>
+      </div>
+
+      <div class="comparison-stack">
+        <!-- Comparison 1: Feasibility -->
+        <article class="comparison-block" data-cmp="feasibility">
+          <div class="stage-meta-row">
+            <div>
+              <span class="index-num">مقارنة 01</span>
+              <h3 class="sub-heading" style="margin-top: var(--space-xs); margin-bottom: 0;">الجدوى الفنية مقابل الجدوى الاقتصادية</h3>
+            </div>
+            <span class="tag-amber">المرحلة الأولى (دراسة قبلية)</span>
+          </div>
+          <p>تهدف دراسة الجدوى إلى تقويم البدائل المتاحة لتمكين الإدارة من اتخاذ القرار قبل الالتزام بأي تعديل أو تنفيذ، وهي نقطة تحديد نجاح أو فشل المشروع.</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>وجه المقارنة</th>
+                  <th>الجدوى الفنية</th>
+                  <th>الجدوى الاقتصادية</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>السؤال المحوري</strong></td>
+                  <td>هل تمتلك المنظمة الإمكانيات الفنية لتنفيذ النظام المقترح وتشغيله وصيانته؟</td>
+                  <td>هل الفوائد والمنافع المتوقعة من النظام تستحق التكاليف التي ستُتحمّل؟</td>
+                </tr>
+                <tr>
+                  <td><strong>عناصر الفحص</strong></td>
+                  <td>الأجهزة والمعدات، البرمجيات، الشبكات والتكنولوجيا، وتوافر العنصر البشري ذي الخبرة والمهارة.</td>
+                  <td>حصر تكاليف الإنشاء والتشغيل والصيانة ومقارنتها بالمنافع وحساب <strong>فترة الاسترجاع</strong> (فترة أقل أفضل).</td>
+                </tr>
+                <tr>
+                  <td><strong>طبيعة النتائج</strong></td>
+                  <td>تقرير إمكانية التطوير أو الاستبدال أو توفير الموارد والخبرات الناقصة.</td>
+                  <td>منافع ملموسة (نقدية/وفر تكاليف) ومنافع غير ملموسة (توفير وقت، تقليل أخطاء، تحسين جودة القرار).</td>
+                </tr>
+                <tr>
+                  <td><strong>مثال تطبيقي</strong></td>
+                  <td>تأكد الجامعة من وجود أجهزة حاسب مناسبة، شبكة إنترنت، برنامج تسجيل، وموظفين مدربين.</td>
+                  <td>مقارنة تكلفة شراء الأجهزة وتدريب الموظفين بتوفير الورق والوقت وتقليل الأخطاء في التسجيل.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="exam-trap-box">
+            <div class="exam-trap-title">قاعدة ذهبية في الامتحان: القبلية مقابل البعدية</div>
+            <p><strong>دراسة الجدوى</strong> عملية <strong>قبلية</strong> تُجرى في المرحلة الأولى قبل التنفيذ، أما <strong>التقييم</strong> في المرحلة الخامسة فهو <strong>دراسة جدوى بعدية</strong> تُجرى بعد تشغيل النظام لفترة قصيرة.</p>
+          </div>
+        </article>
+
+        <!-- Comparison 2: Classification & Coding -->
+        <article class="comparison-block" data-cmp="classification">
+          <div class="stage-meta-row">
+            <div>
+              <span class="index-num">مقارنة 02</span>
+              <h3 class="sub-heading" style="margin-top: var(--space-xs); margin-bottom: 0;">التصنيف الوجهي مقابل التصنيف الهرمي (+ خصائص الترميز الجيد)</h3>
+            </div>
+            <span class="tag-amber">المرحلة الثانية (التحليل)</span>
+          </div>
+          <p>التصنيف هو تقسيم مفردات البيانات إلى مجموعات تشترك في صفة مميزة دون مبالغة في التفصيل، مع استيعاب البيانات الحالية والمتوقعة مستقبلاً.</p>
+
+          <div class="two-col-compare">
+            <div class="compare-subcard compare-subcard-accent-1">
+              <span class="index-num">أولاً</span>
+              <strong>التصنيف الوجهي (<bdi dir="ltr">Faceted Classification</bdi>)</strong>
+              <p>تُصنّف فيه مفردات البيانات في مجموعات بحيث يمثل كل وجه منظوراً خاصاً ومستقلاً لنفس المفردات.</p>
+              <ul class="clean-list">
+                <li><strong>مثال الحاسبة:</strong> حسب طريقة الأداء (عددي/قياسي)، حسب الغرض (عام/خاص)، وحسب السعر والحجم (كبير/صغير/مصغر).</li>
+                <li><strong>مثال الطلاب:</strong> تصنيف الطالب تارة حسب الكلية، وتارة حسب الفرقة، وتارة حسب محل الإقامة.</li>
+              </ul>
+            </div>
+
+            <div class="compare-subcard compare-subcard-accent-2">
+              <span class="index-num">ثانياً</span>
+              <strong>التصنيف الهرمي (<bdi dir="ltr">Hierarchical Classification</bdi>)</strong>
+              <p>يبدأ بمجموعة رئيسية كبرى تنقسم إلى مجموعات فرعية ثم أفرع أصغر فأصغر حتى الوصول للوحدة الفردية؛ ويُعد من أهم طرق التصنيف في نظم المعلومات.</p>
+              <ul class="clean-list">
+                <li><strong>مثال الجامعة:</strong> الجامعة ← الكليات ← الأقسام ← الفرق الدراسية.</li>
+                <li><strong>مثال المتاجر:</strong> المجموعة الرئيسية (الألبان) ← المجموعة الفرعية (الأجبان) ← السلعة الفردية.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="sub-heading" style="font-size: 1.05rem;">خصائص الترميز الجيد الست (بعد التصنيف وقبل الإدخال)</h4>
+            <div class="six-props-grid">
+              <div class="prop-chip">
+                <strong>1. التفرد</strong>
+                <span>عدم تكرار الرمز لحالتين مختلفتين داخل نفس الحقل.</span>
+              </div>
+              <div class="prop-chip">
+                <strong>2. الإيجاز</strong>
+                <span>اختصار الرمز بحيث لا يشغل مساحة تخزين كبيرة.</span>
+              </div>
+              <div class="prop-chip">
+                <strong>3. المعنى</strong>
+                <span>دلالة منطقية واضحة تسهل تذكر الرمز وفهمه.</span>
+              </div>
+              <div class="prop-chip">
+                <strong>4. المرونة</strong>
+                <span>قلة الحاجة لتغيير نظام الترميز عند التطورات البسيطة.</span>
+              </div>
+              <div class="prop-chip">
+                <strong>5. المعالجة الآلية</strong>
+                <span>ملاءمة الرمز للفرز والاسترجاع بالحاسوب (كاستخدام الرقم الاختباري).</span>
+              </div>
+              <div class="prop-chip">
+                <strong>6. قابلية التوسع</strong>
+                <span>استيعاب مفردات وسنوات أو فروع جديدة مستقبلاً.</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Comparison 3: Conversion Strategies -->
+        <article class="comparison-block" data-cmp="conversion">
+          <div class="stage-meta-row">
+            <div>
+              <span class="index-num">مقارنة 03</span>
+              <h3 class="sub-heading" style="margin-top: var(--space-xs); margin-bottom: 0;">استراتيجيات التحول: المباشر مقابل المتوازي مقابل التدريجي</h3>
+            </div>
+            <span class="tag-amber">المرحلة الخامسة (التنفيذ والتشغيل)</span>
+          </div>
+          <p>تحدد استراتيجية التحول كيفية إحلال النظام الجديد محل النظام القائم مع مراعاة وقت البدء، زمن الإنجاز، مقارنة النتائج، وتتبع الأخطاء.</p>
+
+          <div class="three-col-compare">
+            <div class="compare-subcard compare-subcard-accent-4">
+              <span class="index-num">Direct</span>
+              <strong>1. التحول المباشر</strong>
+              <p>إيقاف النظام القديم وتنفيذ الجديد فوراً بحيث يحل الجديد محل القديم بالكامل في لحظة واحدة.</p>
+              <div class="conversion-timeline-bar" aria-label="تمثيل زمني للتحول المباشر">
+                <span>المخطط الزمني:</span>
+                <div class="timeline-track">
+                  <div class="t-seg t-old" style="width: 45%;" title="النظام القديم"></div>
+                  <div class="t-seg t-new" style="width: 55%;" title="النظام الجديد فقط"></div>
+                </div>
+                <span>توقف فوري للقديم ← بدء الجديد</span>
+              </div>
+              <ul class="clean-list">
+                <li><strong>الميزة:</strong> الأقل في الوقت والتكلفة الاقتصادية.</li>
+                <li><strong>العيب:</strong> فشل الجديد يوقف العمل كله ويربك الموظفين.</li>
+                <li><strong>يناسب:</strong> الأنظمة البسيطة التي تتحمل التأخر الزمني.</li>
+              </ul>
+            </div>
+
+            <div class="compare-subcard compare-subcard-accent-1">
+              <span class="index-num">Parallel</span>
+              <strong>2. التحول المتوازي</strong>
+              <p>تشغيل النظامين القديم والجديد معاً في نفس الوقت لفترة حتى التأكد من كفاءة الجديد وإمكانية الاستغناء عن القديم.</p>
+              <div class="conversion-timeline-bar" aria-label="تمثيل زمني للتحول المتوازي">
+                <span>المخطط الزمني:</span>
+                <div class="timeline-track">
+                  <div class="t-seg t-old" style="width: 70%;"></div>
+                </div>
+                <div class="timeline-track">
+                  <div style="width: 30%;"></div>
+                  <div class="t-seg t-new" style="width: 70%;"></div>
+                </div>
+                <span>فترة تداخل تشغيل النظامين معاً</span>
+              </div>
+              <ul class="clean-list">
+                <li><strong>الميزة:</strong> الأكثر أماناً لوجود النظام القديم كبديل احتياطي.</li>
+                <li><strong>العيب:</strong> تكلفة ومجهود كبيران لتشغيل النظامين، وصعوبة مقارنة بعض المخرجات.</li>
+                <li><strong>يناسب:</strong> الأنظمة الحساسة التي لا تحتمل التوقف.</li>
+              </ul>
+            </div>
+
+            <div class="compare-subcard compare-subcard-accent-3">
+              <span class="index-num">Gradual</span>
+              <strong>3. التحول التدريجي</strong>
+              <p>تطبيق النظام الجديد على مراحل بدلاً من دفعة واحدة، وله ثلاث صور أساسية في المنهج:</p>
+              <div class="conversion-timeline-bar" aria-label="تمثيل زمني للتحول التدريجي">
+                <span>المخطط الزمني:</span>
+                <div class="timeline-track">
+                  <div class="t-seg t-grad" style="width: 30%;"></div>
+                  <div class="t-seg t-grad" style="width: 32%; opacity: 0.8;"></div>
+                  <div class="t-seg t-new" style="width: 38%;"></div>
+                </div>
+                <span>توسع مرحلي خطوة بخطوة</span>
+              </div>
+              <ul class="clean-list">
+                <li><strong>التوزيعي (<bdi dir="ltr">Distributed</bdi>):</strong> تطبيقه في فرع أو كلية واحدة أولاً ثم تعميمه على البقية.</li>
+                <li><strong>بالتجربة النموذجية (<bdi dir="ltr">Prototype</bdi>):</strong> تجربته على قسم واحد كنموذج قبل التعميم.</li>
+                <li><strong>الجزئي (<bdi dir="ltr">Partial</bdi>):</strong> زيادة المعاملات الداخلة للنظام تدريجياً خطوة بخطوة (مثل تسجيل الجدد ثم المقررات).</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Comparison 4: Maintenance Sides & Levels -->
+        <article class="comparison-block" data-cmp="maintenance">
+          <div class="stage-meta-row">
+            <div>
+              <span class="index-num">مقارنة 04</span>
+              <h3 class="sub-heading" style="margin-top: var(--space-xs); margin-bottom: 0;">جانبا الصيانة ومستوياتها الثلاثة</h3>
+            </div>
+            <span class="tag-amber">المرحلة السادسة (الصيانة والتطوير)</span>
+          </div>
+
+          <div class="two-col-compare">
+            <div class="compare-subcard compare-subcard-accent-1">
+              <span class="index-num">الجانب الأول</span>
+              <strong>صيانة المعدات والأجهزة</strong>
+              <ul class="clean-list">
+                <li><strong>الدور:</strong> متابعة كفاءة الأجهزة واكتشاف الأعطال وصيانتها عبر مهندسين وفنيين متخصصين.</li>
+                <li><strong>الصيانة الوقائية:</strong> فحص وتنظيف أجهزة الحاسب بشكل دوري <strong>قبل</strong> حدوث العطل.</li>
+                <li><strong>الصيانة العلاجية:</strong> إصلاح جهاز بعد ظهور عطل مفاجئ.</li>
+              </ul>
+            </div>
+
+            <div class="compare-subcard compare-subcard-accent-2">
+              <span class="index-num">الجانب الثاني</span>
+              <strong>صيانة البرمجيات (<bdi dir="ltr">Software Maintenance</bdi>)</strong>
+              <ul class="clean-list">
+                <li><strong>المسؤول عنها:</strong> محلل النظم وفريق البرمجة.</li>
+                <li><strong>أمثلتها:</strong> إضافة بيانات أو كيانات جديدة (مثل إضافة كلية جديدة)، تحسين شكل التقارير ومحتواها، إضافة أو حذف تقارير، وتعديل بعض العمليات.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>مستوى الصيانة</th>
+                  <th>وصف التدخل</th>
+                  <th>مثال امتحاني مباشر</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. تعديلات وتحسينات بسيطة</strong></td>
+                  <td>ضبط شكلي أو عرضي لا يغيّر بنية العمل الأساسية.</td>
+                  <td>تغيير شكل تقرير أو تعديل اسم خانة.</td>
+                </tr>
+                <tr>
+                  <td><strong>2. تغييرات محدودة</strong></td>
+                  <td>توسيع أو تعديل جزء محدد من وظائف النظام.</td>
+                  <td>إضافة خدمة جديدة أو تعديل جزء من طريقة العمل.</td>
+                </tr>
+                <tr>
+                  <td><strong>3. تغييرات جوهرية وأساسية</strong></td>
+                  <td>إعادة بناء أو تطوير جزء رئيسي لمواكبة احتياجات جديدة كبيرة.</td>
+                  <td>تطوير بنية وحدة رئيسية أو استبدال آلية عمل كاملة.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="inline-status-note">ملاحظة التصميم الجيد: كلما كان تصميم النظام في المرحلة الثالثة متقناً، قلّت الحاجة للتعديلات الجوهرية واكتفى النظام بتحسينات بسيطة.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 04: FLASHCARDS -->
+    <section id="flashcards" aria-labelledby="flashcards-title">
+      <div class="dossier-bar">
+        <div class="dossier-bar-group">
+          <span class="dossier-pill">القسم <span class="mono-num">04</span></span>
+          <span class="dossier-meta">بطاقات الاسترجاع النشط</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading" id="flashcards-title">اختبر تذكّرك للمصطلحات والفروق الدقيقة في 12 بطاقة</h2>
+      <p class="section-deck">انقر على البطاقة لكشف الإجابة النموذجية، ثم حدد ما إذا كنت أتقنتها ليتم حفظها في رصيد مراجعتك.</p>
+
+      <div class="flashcard-stage">
+        <div class="flashcard-toolbar">
+          <div class="filter-bar" style="margin-bottom: 0;" role="group" aria-label="تصفية البطاقات">
+            <button type="button" class="filter-btn is-active" id="fc-cat-all" onclick="setCardCategory('all')">الكل (12)</button>
+            <button type="button" class="filter-btn" id="fc-cat-concepts" onclick="setCardCategory('concepts')">الأساسيات والتحليل</button>
+            <button type="button" class="filter-btn" id="fc-cat-feasibility" onclick="setCardCategory('feasibility')">الجدوى والتصنيف</button>
+            <button type="button" class="filter-btn" id="fc-cat-conversion" onclick="setCardCategory('conversion')">التحول والتقييم</button>
+            <button type="button" class="filter-btn" id="fc-cat-maintenance" onclick="setCardCategory('maintenance')">الصيانة</button>
+          </div>
+          <span class="dossier-meta mono-num" id="fc-counter">1 / 12</span>
+        </div>
+
+        <button type="button" class="flashcard-card" id="flashcard-surface" onclick="flipCurrentCard()" aria-label="بطاقة مراجعة: اضغط لكشف الإجابة">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm);">
+            <span class="tag-amber" id="fc-badge">الأساسيات والتحليل</span>
+            <span class="dossier-meta" id="fc-side-label">السؤال / المصطلح</span>
+          </div>
+          <div id="fc-content" class="flashcard-q"></div>
+          <div class="flashcard-footer-hint">
+            <span id="fc-hint-text">اضغط على البطاقة أو زر «اقلب البطاقة» لعرض الإجابة</span>
+            <span id="fc-mastered-badge" class="tag-positive" style="display: none;">تم الإتقان</span>
+          </div>
+        </button>
+
+        <div class="flashcard-controls">
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+            <button type="button" class="btn btn-secondary" id="fc-prev-btn" onclick="moveCard(-1)">
+              <i data-lucide="arrow-right" width="16" height="16" aria-hidden="true"></i>
+              البطاقة السابقة
+            </button>
+            <button type="button" class="btn btn-primary" onclick="flipCurrentCard()">
+              <i data-lucide="rotate-cw" width="16" height="16" aria-hidden="true"></i>
+              اقلب البطاقة
+            </button>
+            <button type="button" class="btn btn-secondary" id="fc-next-btn" onclick="moveCard(1)">
+              البطاقة التالية
+              <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-accent" id="fc-master-btn" onclick="toggleCardMastered()">
+            <i data-lucide="check" width="16" height="16" aria-hidden="true"></i>
+            تعليم كمتقنة
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: EXAM PRACTICE QUIZ -->
+    <section id="exam-quiz" aria-labelledby="quiz-title">
+      <div class="dossier-bar">
+        <div class="dossier-bar-group">
+          <span class="dossier-pill">القسم <span class="mono-num">05</span></span>
+          <span class="dossier-meta">تدريب سريع للامتحان</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading" id="quiz-title">12 سؤال امتحان مع التصحيح الفوري وتفسير الإجابة</h2>
+      <p class="section-deck">تغطي هذه الأسئلة مواضع التداخل المعتادة في الاختبار: استراتيجيات التحول، مستويات الصيانة ومسؤولياتها، دراسة الجدوى، قاموس البيانات، والتصنيف.</p>
+
+      <div class="quiz-shell">
+        <div class="quiz-summary-bar">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md);">
+            <strong id="quiz-live-summary">أجبت عن 0 من 12 سؤالاً · الصحيحة: 0</strong>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+              <button type="button" class="filter-btn is-active" id="quiz-filter-all" onclick="setQuizFilter('all')">جميع الأسئلة (12)</button>
+              <button type="button" class="filter-btn" id="quiz-filter-wrong" onclick="setQuizFilter('wrong')">مراجعة الأخطاء فقط</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-secondary" id="quiz-reset-btn" onclick="resetQuiz(this)">إعادة الاختبار</button>
+        </div>
+
+        <div class="quiz-list" id="quiz-list"></div>
+      </div>
+    </section>
+
+    <!-- SOURCES FOOTER -->
+    <footer class="sources-footer">
+      <p><strong>المصادر العلمية المعتمدة في إعداد المراجعة:</strong> ملخصات مقرر «تحليل وتنظيم نظم المعلومات»، ملف «المرحلة الأولى من دورة حياة النظام»، ملف «شرح دورة حياة النظام - المراحل الثانية حتى السادسة»، و«بنك الأسئلة الشامل - دورة حياة النظام (المراحل الست)».</p>
+    </footer>
+
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. GROUNDED COURSE DATA (Backtick template literals for safe escaping)
+    // =========================================================================
+    const SDLC_STAGES = [
+      {
+        num: `01`,
+        title: `دراسة النظام القائم`,
+        enTitle: `Studying Existing System`,
+        summary: `تحديد المشكلة وطبيعتها وأبعادها عبر الدراسة التمهيدية (التخطيط ودراسة الجدوى) والدراسة التفصيلية للنظام الحالي بالتعاون مع الإدارة والعاملين.`,
+        subSteps: [
+          `الدراسة التمهيدية: تحديد المشكلة، صياغة أهداف التطوير، ومسح النظام القائم`,
+          `الدراسة التفصيلية: جمع الحقائق وتتبع الاختناقات بالملاحظة وغيرها`,
+          `دراسة الجدوى الفنية والاقتصادية وحساب فترة الاسترجاع للبدائل`,
+          `إعداد تقرير دراسة الجدوى متضمناً التوصيات والملاحق للإدارة`
+        ],
+        inputs: `شكاوى الإدارة والعاملين، وثائق النظام القائم، بيانات التكاليف والموارد الحالية.`,
+        outputs: `تحديد واضح للمشكلة والأهداف + تقرير دراسة الجدوى لتحديد قرار المضي في المشروع.`,
+        example: `إذا كانت المشكلة تأخر تسجيل الطلاب في الجامعة، يُحدَّد الهدف بتقليل وقت تسجيل الطالب من نصف ساعة إلى عشر دقائق خلال الفصل القادم، مع التأكد من توفر الحواسيب والشبكة والموظفين ومقارنة التكلفة بالوفر المتوقع.`,
+        trap: `لا تخلط بين دراسة الجدوى (دراسة قبلية في المرحلة الأولى) وبين التقييم (دراسة جدوى بعدية في المرحلة الخامسة).`
+      },
+      {
+        num: `02`,
+        title: `التحليل`,
+        enTitle: `System Analysis`,
+        summary: `فهم الحقائق والبيانات المجموعة وترتيبها، تحليل أجزاء النظام الأربعة، تصنيف البيانات وترميزها، وبناء قاموس البيانات لتحديد احتياجات النظام الجديد.`,
+        subSteps: [
+          `اختبار الحقائق المجموعة من حيث اكتمالها وصحتها ودقتها`,
+          `تحليل أجزاء النظام: المخرجات، المدخلات، المعالجة والإجراءات، والملفات`,
+          `تصنيف البيانات (وجهياً أو هرمياً) وترميزها وفق خصائص الترميز الجيد`,
+          `إعداد قاموس البيانات (ملف مرتب هجائياً لكل مفردات البيانات) وتحديثه باستمرار`,
+          `تحديد البدائل وتوثيق التحليل للانتقال إلى مرحلة التصميم`
+        ],
+        inputs: `الحقائق المجموعة من المرحلة الأولى وتقرير دراسة الجدوى المعتمد.`,
+        outputs: `وثيقة التحليل الكاملة، قاموس البيانات، والعلاقات المنطقية بين المدخلات والمخرجات.`,
+        example: `تحليل نظام الجامعة يحدد المخرجات (كشف الأسماء وجداول المحاضرات وكشوف الدرجات)، والمدخلات (الاسم والرقم الجامعي والكلية)، والمعالجة (التحقق من شروط تسجيل المقرر)، والملفات (ملف الطلاب والمقررات والدرجات).`,
+        trap: `قاموس البيانات لا يُستخدم في مرحلة التحليل فقط، بل هو مرجع يحتاجه محلل النظم في جميع أطوار حياة النظام ويجب تحديثه دائماً.`
+      },
+      {
+        num: `03`,
+        title: `تصميم النظام الجديد`,
+        enTitle: `New System Design`,
+        summary: `ترجمة متطلبات التحليل إلى مخطط تنفيذي متكامل يحدد شكل المخرجات والمدخلات وبنية الملفات وإجراءات المعالجة والبرمجيات.`,
+        subSteps: [
+          `دراسة وثيقة التحليل بدقة قبل البدء في التصميم`,
+          `تصميم المخرجات (التقارير والنتائج المطلوبة ووسائط تسجيلها)`,
+          `تصميم المدخلات (المفردات، حجم البيانات، مصادرها، دوريتها، ووسائط الإدخال)`,
+          `تصميم الملفات وقواعد البيانات وتصميم الإجراءات والبرمجيات`,
+          `توثيق التصميم (يمثل نهاية التصميم وبداية التنفيذ)`
+        ],
+        inputs: `وثيقة التحليل المعتمدة وقاموس البيانات ومخططات التصنيف والترميز.`,
+        outputs: `وثيقة التصميم التفصيلية التي تحدد طريقة التنفيذ والبرمجة.`,
+        example: `تحديد تصميم شاشة تسجيل المقررات للطالب، شكل كشف الدرجات النهائي، وحقول ملف الطلاب والعلاقة بينه وبين ملف المقررات.`,
+        trap: `في التصميم يُعرَّف أولاً إطار المخرجات المطلوبة، ثم تُعرَّف المدخلات اللازمة للحصول على تلك المخرجات؛ وليس العكس.`
+      },
+      {
+        num: `04`,
+        title: `إقامة النظام الجديد`,
+        enTitle: `System Establishment`,
+        summary: `تجهيز البنية المادية والبرمجية والبشرية والوثائقية ليكون النظام جاهزاً للعمل الفعلي.`,
+        subSteps: [
+          `تركيب النظام (System Installation) وتجهيز الأجهزة والشبكات`,
+          `إعداد البرامج / البرمجة (Software Development) بناءً على وثيقة التصميم`,
+          `تدريب المستخدمين (Training) على التعامل مع النظام الجديد`,
+          `التوثيق (Documentation) لإعداد أدلة التشغيل والاستخدام`
+        ],
+        inputs: `وثيقة التصميم الكاملة والأجهزة والبرمجيات المعتمدة.`,
+        outputs: `نظام مبرمج ومُركّب مع كوادر مدربة ووثائق تشغيل جاهزة للاختبار والتحول.`,
+        example: `برمجة نظام التسجيل الجامعي، تركيب الخوادم وأجهزة المعامل، تدريب موظفي شؤون الطلاب على الشاشات الجديدة، وكتابة دليل الاستخدام.`,
+        trap: `انتبه للتمييز بين «إقامة النظام» (التركيب، البرمجة، التدريب، التوثيق) وبين «التنفيذ والتقييم» في المرحلة الخامسة (التحول الفعلي والتشغيل والتقييم).`
+      },
+      {
+        num: `05`,
+        title: `التنفيذ والتقييم`,
+        enTitle: `Implementation & Evaluation`,
+        summary: `تطبيق استراتيجية التحول المناسبة لإحلال النظام الجديد، اختباره وتتبع أخطائه أثناء التشغيل، ثم تقييمه فنياً ومالياً بعد فترة قصيرة.`,
+        subSteps: [
+          `اختيار وتنفيذ استراتيجية التحول (المباشر، المتوازي، أو التدريجي بأنواعه)`,
+          `نقل البيانات، مقارنة النتائج لاكتشاف الانحرافات، وتصحيح الأخطاء`,
+          `التقييم الفني: فحص الأداء والمخرجات ومدى تحقيق الأهداف`,
+          `التقييم المالي: مقارنة التكاليف الفعلية بالمنافع والعوائد المحققة`
+        ],
+        inputs: `النظام الجاهز من مرحلة الإقامة وبيانات التشغيل الفعلية.`,
+        outputs: `نظام يعمل فعلياً في بيئة المؤسسة وتقرير تقييم فني ومالي بعدي.`,
+        example: `تشغيل التسجيل الإلكتروني بالتوازي مع الدفاتر لفترة للمراجعة والمقارنة (تحول متوازي) أو تجربته في كلية واحدة أولاً (تحول توزيعي)، ثم قياس هل انخفض زمن التسجيل إلى عشر دقائق فعلاً.`,
+        trap: `أكبر سؤال متكرر هنا: إذا كان النظام لا يحتمل التوقف نختار التحول المتوازي، وإذا كان بسيطاً وبأقل وقت وتكلفة فالمباشر، والتوزيعي يطبق على فرع/كلية ثم يعمم.`
+      },
+      {
+        num: `06`,
+        title: `صيانة النظام`,
+        enTitle: `System Maintenance`,
+        summary: `آخر مرحلة في دورة حياة النظام؛ تبدأ بعد التشغيل وتستمر لمتابعة الأعطال وإجراء التعديلات والتحسينات عبر التغذية الارتدادية إلى أن ينتهي عمر النظام الافتراضي.`,
+        subSteps: [
+          `صيانة المعدات والأجهزة: متابعة الكفاءة، الصيانة الوقائية الدورية، وإصلاح الأعطال المفاجئة`,
+          `صيانة البرمجيات (بمسؤولية محلل النظم وفريق البرمجة): إضافة بيانات أو تقارير أو تعديل عمليات`,
+          `تطبيق مستويات الصيانة الثلاثة: بسيطة، محدودة، وجوهرية`,
+          `تطبيق إجراءات رقابية مستمرة والاستفادة من التغذية الارتدادية (Feedback)`
+        ],
+        inputs: `مخرجات التشغيل الفعلي، ملاحظات المستخدمين، والأعطال أو المتطلبات المستجدة.`,
+        outputs: `نظام محدّث يعمل بكفاءة ويواكب تغيرات المؤسسة، أو قرار باستبداله عند عجز الصيانة.`,
+        example: `فحص وتنظيف أجهزة الحاسب دورياً (صيانة وقائية)، أو تعديل شكل تقرير درجات وإضافة كلية جديدة للنظام بواسطة فريق البرمجة ومحلل النظم.`,
+        trap: `تغيير شكل تقرير أو اسم خانة يُصنّف ضمن «التعديلات والتحسينات البسيطة»، بينما تنظيف الأجهزة دورياً قبل العطل هو «صيانة وقائية».`
+      }
+    ];
+
+    const FLASHCARDS = [
+      {
+        id: `fc1`,
+        cat: `concepts`,
+        catLabel: `الأساسيات والتحليل`,
+        q: `ما الفرق الدقيق بين «البيانات» و«المعلومات»؟`,
+        a: `البيانات هي المادة الخام والحقائق غير المرتبة وغير المنظمة، أما المعلومات فهي البيانات بعد معالجتها لتصبح مرتبة ومتكاملة ومنظمة وتدعم اتخاذ القرار.`
+      },
+      {
+        id: `fc2`,
+        cat: `concepts`,
+        catLabel: `الأساسيات والتحليل`,
+        q: `ما هي العناصر الخمسة لنظام المعلومات المحوسب (CBIS)؟`,
+        a: `العتاد (Hardware)، البرمجيات (Software)، البيانات (Data)، الأفراد (People)، والإجراءات (Procedures).`
+      },
+      {
+        id: `fc3`,
+        cat: `concepts`,
+        catLabel: `الأساسيات والتحليل`,
+        q: `ما هو «قاموس البيانات» وما التزام محلل النظم تجاهه؟`,
+        a: `ملف يحتوي على كل مفردات البيانات المستخدمة في النظام مرتبة هجائياً مع تعريفها ومصدرها ومقصدها وحجمها والعمليات عليها؛ ويجب على المحلل إعداده وتحديثه في جميع أطوار حياة النظام.`
+      },
+      {
+        id: `fc4`,
+        cat: `concepts`,
+        catLabel: `الأساسيات والتحليل`,
+        q: `ما الأجزاء الأربعة التي يفحصها المحلل عند تحليل النظام؟`,
+        a: `تحليل المخرجات (أولاً)، تحليل المدخلات اللازمة لها، تحليل المعالجة والإجراءات، وتحليل الملفات والعلاقات بينها.`
+      },
+      {
+        id: `fc5`,
+        cat: `feasibility`,
+        catLabel: `الجدوى والتصنيف`,
+        q: `ما الفرق بين «الجدوى الفنية» و«الجدوى الاقتصادية»؟`,
+        a: `الجدوى الفنية تدرس توفر الأجهزة والبرمجيات والشبكات والخبرة البشرية، بينما الجدوى الاقتصادية تقارن تكاليف الإنشاء والتشغيل بالمنافع الملموسة وغير الملموسة وتحسب فترة الاسترجاع.`
+      },
+      {
+        id: `fc6`,
+        cat: `feasibility`,
+        catLabel: `الجدوى والتصنيف`,
+        q: `ما الفرق الجوهري بين «دراسة الجدوى» و«عملية التقييم»؟`,
+        a: `كلاهما يحلل التكاليف والمنافع والجدوى، لكن دراسة الجدوى دراسة قبلية (في المرحلة الأولى)، بينما التقييم دراسة جدوى بعدية (في المرحلة الخامسة بعد التشغيل).`
+      },
+      {
+        id: `fc7`,
+        cat: `feasibility`,
+        catLabel: `الجدوى والتصنيف`,
+        q: `قارن بين «التصنيف الوجهي» و«التصنيف الهرمي» مع مثال.`,
+        a: `التصنيف الوجهي يصنف البيانات من عدة منظورات مستقلة (مثل الحاسبة حسب الأداء والغرض والسعر)، أما التصنيف الهرمي فيتدرج من مجموعة رئيسية إلى فرعية فأصغر (مثل الجامعة ← الكلية ← القسم).`
+      },
+      {
+        id: `fc8`,
+        cat: `feasibility`,
+        catLabel: `الجدوى والتصنيف`,
+        q: `اذكر خصائص الترميز الجيد الست.`,
+        a: `التفرد (عدم التكرار في نفس الحقل)، الإيجاز، المعنى المنطقي، المرونة، القابلية للمعالجة الآلية، والقابلية للتوسع المستقبلي.`
+      },
+      {
+        id: `fc9`,
+        cat: `conversion`,
+        catLabel: `التحول والتقييم`,
+        q: `متى نستخدم «التحول المباشر» ومتى نستخدم «التحول المتوازي»؟`,
+        a: `المباشر (الأقل وقتاً وتكلفة) يناسب الأنظمة البسيطة التي تحتمل التأخر؛ أما المتوازي (تشغيل النظامين معاً) فهو الأكثر أماناً ويناسب الأنظمة الحساسة التي لا يمكن توقفها.`
+      },
+      {
+        id: `fc10`,
+        cat: `conversion`,
+        catLabel: `التحول والتقييم`,
+        q: `ميّز بين صور التحول التدريجي الثلاث: التوزيعي، التجربة النموذجية، والجزئي.`,
+        a: `التوزيعي: تطبيقه في فرع أو كلية واحدة أولاً ثم التعميم. النموذجي (Prototype): تجربته على جزء/قسم كنموذج. الجزئي: إدخال المعاملات للنظام الجديد تدريجياً خطوة بخطوة.`
+      },
+      {
+        id: `fc11`,
+        cat: `maintenance`,
+        catLabel: `الصيانة`,
+        q: `من المسؤول عن صيانة البرمجيات؟ وما الفرق بينها وبين الصيانة الوقائية؟`,
+        a: `المسؤول عن صيانة البرمجيات هو محلل النظم وفريق البرمجة (إضافة بيانات أو تعديل تقارير وعمليات)، أما الصيانة الوقائية فتتعلق بالمعدات عبر فحصها وتنظيفها دورياً قبل حدوث العطل.`
+      },
+      {
+        id: `fc12`,
+        cat: `maintenance`,
+        catLabel: `الصيانة`,
+        q: `ما المقصود بـ «التغذية الارتدادية» (Feedback) في صيانة النظام؟`,
+        a: `استفادة محلل النظم من مخرجات النظام ونتائج الرقابة والتقييم المستمر للتحكم في أدائه واكتشاف الحاجة للتعديل أو الصيانة وضبطه ضمن الحدود المطلوبة.`
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: `q1`,
+        q: `1. ميزة التحول المباشر (Direct Conversion) الرئيسية أنه:`,
+        options: [`الأكثر أماناً عند الأعطال`, `أقل في الوقت والتكلفة`, `يتيح مقارنة النظامين معاً`, `لا يتأثر بأي خطأ تشغيلي`],
+        correct: 1,
+        explain: `إيقاف النظام القديم وتشغيل الجديد فوراً يوفّر تكلفة ومجهود تشغيل نظامين معاً، لذا ميزته الأساسية انخفاض الوقت والتكلفة.`
+      },
+      {
+        id: `q2`,
+        q: `2. تشغيل النظامين القديم والجديد في نفس الوقت لفترة حتى التأكد من سلامة الجديد هو التحول:`,
+        options: [`المباشر`, `المتوازي (Parallel)`, `التوزيعي`, `النموذجي`],
+        correct: 1,
+        explain: `التحول المتوازي يُبقي النظام القديم بكامل طاقته بجانب الجديد لضمان الأمان ومقارنة النتائج قبل الاستغناء عن القديم.`
+      },
+      {
+        id: `q3`,
+        q: `3. تطبيق النظام في كلية واحدة أولاً ثم تعميمه على باقي الكليات يُسمى التحول:`,
+        options: [`المباشر`, `التوزيعي (Distributed)`, `المتوازي`, `الجزئي`],
+        correct: 1,
+        explain: `التحول التوزيعي يُستخدم في المؤسسات ذات الفروع أو الكليات، حيث يُطبق في فرع واحد لحصر مشكلاته ثم يُعمم.`
+      },
+      {
+        id: `q4`,
+        q: `4. تجربة النظام على قسم واحد كنموذج للتجربة قبل تعميمه يُسمى التحول:`,
+        options: [`بالتجربة النموذجية (Prototype)`, `المباشر`, `المتوازي`, `الكلي`],
+        correct: 0,
+        explain: `تطبيق النظام على جزء محدد كنموذج اختباري أولي هو التحول بالتجربة النموذجية (Prototype).`
+      },
+      {
+        id: `q5`,
+        q: `5. آخر مرحلة من مراحل دورة حياة النظام هي:`,
+        options: [`التنفيذ والتقييم`, `التحليل`, `صيانة النظام (Maintenance)`, `الإقامة`],
+        correct: 2,
+        explain: `تبدأ الصيانة بعد التشغيل الفعلي وتستمر طوال عمر النظام إلى أن يعجز عن تلبية متطلبات المؤسسة.`
+      },
+      {
+        id: `q6`,
+        q: `6. تنظيف أجهزة الحاسب وفحصها بشكل دوري قبل حدوث العطل يُسمى:`,
+        options: [`صيانة وقائية`, `صيانة برمجيات`, `تحول مباشر`, `توثيق`],
+        correct: 0,
+        explain: `الصيانة الوقائية هي الفحص الدوري للمعدات والأجهزة قبل وقوع العطل لتجنب توقفها المفاجئ.`
+      },
+      {
+        id: `q7`,
+        q: `7. المسؤول عن صيانة البرمجيات (Software Maintenance) هو:`,
+        options: [`محلل النظم وفريق البرمجة`, `حارس الأمن`, `الطلاب فقط`, `موظف الأرشيف`],
+        correct: 0,
+        explain: `تقع مسؤولية تعديل البرامج وتحسين التقارير وتحديث العمليات على عاتق محلل النظم وفريق البرمجة.`
+      },
+      {
+        id: `q8`,
+        q: `8. أي مما يلي يُعد من أمثلة صيانة البرمجيات؟`,
+        options: [`إضافة كلية جديدة للنظام`, `تحسين شكل التقارير`, `إضافة أو حذف تقارير`, `جميع ما سبق`],
+        correct: 3,
+        explain: `جميعها أمثلة صريحة لصيانة البرمجيات كما ورد في المرحلة السادسة: إضافة كيانات جديدة وتحسين التقارير وإضافتها أو حذفها.`
+      },
+      {
+        id: `q9`,
+        q: `9. تغيير شكل تقرير أو تعديل اسم خانة يُصنّف ضمن مستوى:`,
+        options: [`تغييرات جوهرية وأساسية`, `تعديلات وتحسينات بسيطة`, `تغييرات محدودة`, `إقامة النظام`],
+        correct: 1,
+        explain: `التغييرات الشكلية أو تعديل مسمى خانة تندرج ضمن المستوى الأول: تعديلات وتحسينات بسيطة للنظام.`
+      },
+      {
+        id: `q10`,
+        q: `10. أي العبارات التالية يصف العلاقة بين «دراسة الجدوى» و«التقييم» بدقة؟`,
+        options: [
+          `دراسة الجدوى بعدية والتقييم قبلي`,
+          `دراسة الجدوى قبلية أما التقييم فدراسة جدوى بعدية`,
+          `كلاهما يُجرى في مرحلة الصيانة`,
+          `التقييم يهتم بالأجهزة فقط دون التكاليف`
+        ],
+        correct: 1,
+        explain: `تُجرى دراسة الجدوى في المرحلة الأولى قبل التنفيذ، بينما يُجرى التقييم الفني والمالي في المرحلة الخامسة بعد التشغيل لفترة قصيرة.`
+      },
+      {
+        id: `q11`,
+        q: `11. تصنيف بيانات الطلاب حسب الكلية، وحسب الفرقة، وحسب محل الإقامة من أكثر من منظور يُعد:`,
+        options: [`تصنيفاً هرمياً`, `تصنيفاً وجهياً`, `ترميزاً عددياً`, `قاموس بيانات`],
+        correct: 1,
+        explain: `التصنيف الوجهي ينظر لنفس المفردات من عدة أوجه أو منظورات مختلفة، بخلاف الهرمي المتدرج من الكل للجزء.`
+      },
+      {
+        id: `q12`,
+        q: `12. الملف المرتب هجائياً الذي يضم وصف مفردات البيانات ومصدرها ومقصدها في جميع أطوار النظام هو:`,
+        options: [`وثيقة التصميم`, `تقرير الجدوى`, `قاموس البيانات`, `دليل التدريب`],
+        correct: 2,
+        explain: `قاموس البيانات هو المرجع المرتب هجائياً لمفردات البيانات الذي يُعده محلل النظم ويحدثه طوال جميع أطوار دورة حياة النظام.`
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (Persisted via notebookAppApi)
+    // =========================================================================
+    const appState = {
+      activeStage: 0,
+      reviewedStages: [],
+      fcCategory: `all`,
+      fcIndex: 0,
+      fcFlipped: false,
+      masteredCards: [],
+      quizAnswers: {},
+      quizFilter: `all`
+    };
+
+    async function persistState() {
+      const indicator = document.getElementById('saved-status-indicator');
+      if (indicator) indicator.textContent = `جارٍ حفظ التقدم…`;
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState({
+            activeStage: appState.activeStage,
+            reviewedStages: appState.reviewedStages,
+            fcCategory: appState.fcCategory,
+            fcIndex: appState.fcIndex,
+            masteredCards: appState.masteredCards,
+            quizAnswers: appState.quizAnswers,
+            quizFilter: appState.quizFilter
+          });
+        }
+        if (indicator) indicator.textContent = `تم حفظ التقدم`;
+      } catch (err) {
+        if (indicator) indicator.textContent = `تقدّمك محفوظ في الجلسة الحالية`;
+      }
+    }
+
+    function applyLoadedState(loaded) {
+      if (!loaded || typeof loaded !== 'object') return;
+      if (typeof loaded.activeStage === 'number' && loaded.activeStage >= 0 && loaded.activeStage < SDLC_STAGES.length) {
+        appState.activeStage = loaded.activeStage;
+      }
+      if (Array.isArray(loaded.reviewedStages)) {
+        appState.reviewedStages = loaded.reviewedStages;
+      }
+      if (typeof loaded.fcCategory === 'string') {
+        appState.fcCategory = loaded.fcCategory;
+      }
+      if (typeof loaded.fcIndex === 'number' && loaded.fcIndex >= 0) {
+        appState.fcIndex = loaded.fcIndex;
+      }
+      if (Array.isArray(loaded.masteredCards)) {
+        appState.masteredCards = loaded.masteredCards;
+      }
+      if (loaded.quizAnswers && typeof loaded.quizAnswers === 'object') {
+        appState.quizAnswers = loaded.quizAnswers;
+      }
+      if (typeof loaded.quizFilter === 'string') {
+        appState.quizFilter = loaded.quizFilter;
+      }
+    }
+
+    // =========================================================================
+    // 3. RENDER FUNCTIONS
+    // =========================================================================
+    function updateHeaderMetrics() {
+      const stagesDone = appState.reviewedStages.length;
+      const cardsDone = appState.masteredCards.length;
+      let quizCorrect = 0;
+      let quizAnswered = 0;
+      QUIZ_QUESTIONS.forEach(function (q) {
+        if (typeof appState.quizAnswers[q.id] === 'number') {
+          quizAnswered += 1;
+          if (appState.quizAnswers[q.id] === q.correct) {
+            quizCorrect += 1;
+          }
+        }
+      });
+
+      const stagesCountEl = document.getElementById('stat-stages-count');
+      const stagesHintEl = document.getElementById('stat-stages-hint');
+      const stagesBarEl = document.getElementById('stat-stages-bar');
+      if (stagesCountEl) stagesCountEl.textContent = `${stagesDone} / ${SDLC_STAGES.length}`;
+      if (stagesHintEl) {
+        stagesHintEl.textContent = stagesDone === SDLC_STAGES.length
+          ? `أتممت مراجعة المراحل الست`
+          : `متبقٍ ${SDLC_STAGES.length - stagesDone} مراحل`;
+      }
+      if (stagesBarEl) stagesBarEl.style.width = `${Math.round((stagesDone / SDLC_STAGES.length) * 100)}%`;
+
+      const cardsCountEl = document.getElementById('stat-cards-count');
+      const cardsHintEl = document.getElementById('stat-cards-hint');
+      const cardsBarEl = document.getElementById('stat-cards-bar');
+      if (cardsCountEl) cardsCountEl.textContent = `${cardsDone} / ${FLASHCARDS.length}`;
+      if (cardsHintEl) {
+        cardsHintEl.textContent = cardsDone === FLASHCARDS.length
+          ? `أتممت جميع بطاقات الاسترجاع`
+          : `اضغط «تعليم كمتقنة» بعد المراجعة`;
+      }
+      if (cardsBarEl) cardsBarEl.style.width = `${Math.round((cardsDone / FLASHCARDS.length) * 100)}%`;
+
+      const quizScoreEl = document.getElementById('stat-quiz-score');
+      const quizHintEl = document.getElementById('stat-quiz-hint');
+      const quizBarEl = document.getElementById('stat-quiz-bar');
+      if (quizScoreEl) quizScoreEl.textContent = `${quizCorrect} / ${QUIZ_QUESTIONS.length}`;
+      if (quizHintEl) {
+        quizHintEl.textContent = quizAnswered === 0
+          ? `لم تبدأ الاختبار بعد`
+          : `أجبت عن ${quizAnswered} من ${QUIZ_QUESTIONS.length}`;
+      }
+      if (quizBarEl) quizBarEl.style.width = `${Math.round((quizCorrect / QUIZ_QUESTIONS.length) * 100)}%`;
+    }
+
+    function renderStageSpotlight() {
+      const idx = appState.activeStage;
+      const stage = SDLC_STAGES[idx];
+      if (!stage) return;
+
+      const isReviewed = appState.reviewedStages.indexOf(stage.num) !== -1;
+
+      // Sync SVG nodes & selector pills
+      for (let i = 0; i < SDLC_STAGES.length; i++) {
+        const pill = document.getElementById(`stage-pill-${i}`);
+        const svgNode = document.getElementById(`svg-node-${i}`);
+        const sNum = SDLC_STAGES[i].num;
+        const done = appState.reviewedStages.indexOf(sNum) !== -1;
+
+        if (pill) {
+          pill.classList.toggle('is-active', i === idx);
+          pill.classList.toggle('is-done', done);
+        }
+        if (svgNode) {
+          svgNode.classList.toggle('is-active', i === idx);
+          svgNode.classList.toggle('is-reviewed', done);
+        }
+      }
+
+      const panel = document.getElementById('stage-spotlight');
+      if (!panel) return;
+
+      const stepsHtml = stage.subSteps.map(function (step) {
+        return `<li>${step}</li>`;
+      }).join('');
+
+      panel.innerHTML = `
+        <div class="stage-meta-row">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm);">
+            <span class="dossier-pill">المرحلة <span class="mono-num">${stage.num}</span></span>
+            <h3 class="sub-heading" style="margin: 0;">${stage.title} (<bdi dir="ltr">${stage.enTitle}</bdi>)</h3>
+          </div>
+          <button type="button" class="btn ${isReviewed ? 'btn-positive' : 'btn-secondary'}" onclick="toggleStageReviewed('${stage.num}')">
+            <i data-lucide="${isReviewed ? 'check-circle-2' : 'circle'}" width="16" height="16" aria-hidden="true"></i>
+            ${isReviewed ? 'تمت مراجعة المرحلة' : 'علّمها كمُراجَعة'}
+          </button>
+        </div>
+
+        <div class="stage-spotlight-grid">
+          <div>
+            <p><strong>جوهر المرحلة:</strong> ${stage.summary}</p>
+            <h4 class="sub-heading" style="font-size: 1.05rem;">الخطوات والمكونات الأساسية:</h4>
+            <ol class="clean-list">${stepsHtml}</ol>
+            <div class="exam-trap-box">
+              <div class="exam-trap-title">نقطة امتحان حاسمة</div>
+              <p>${stage.trap}</p>
+            </div>
+          </div>
+
+          <div class="stage-io-box">
+            <div>
+              <div class="stage-io-item-label">ما تستلمه المرحلة (المدخلات)</div>
+              <p style="font-size: 0.95rem;">${stage.inputs}</p>
+            </div>
+            <div style="border-top: var(--row-rule); padding-top: var(--space-sm);">
+              <div class="stage-io-item-label">ما تسلمه المرحلة (المخرجات)</div>
+              <p style="font-size: 0.95rem;">${stage.outputs}</p>
+            </div>
+            <div style="border-top: var(--row-rule); padding-top: var(--space-sm);">
+              <div class="stage-io-item-label">مثال نظام تسجيل الجامعة</div>
+              <p style="font-size: 0.95rem;">${stage.example}</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; gap: var(--space-sm); margin-top: var(--space-lg); padding-top: var(--space-md); border-top: var(--row-rule);">
+          <button type="button" class="btn btn-secondary" ${idx === 0 ? 'disabled' : ''} onclick="selectStage(${idx - 1})">
+            <i data-lucide="arrow-right" width="16" height="16" aria-hidden="true"></i>
+            المرحلة السابقة
+          </button>
+          <button type="button" class="btn btn-primary" ${idx === SDLC_STAGES.length - 1 ? 'disabled' : ''} onclick="selectStage(${idx + 1})">
+            المرحلة التالية
+            <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i>
+          </button>
+        </div>
+      `;
+
+      refreshIcons();
+    }
+
+    function renderAllStagesGrid() {
+      const container = document.getElementById('all-stages-grid');
+      if (!container) return;
+
+      container.innerHTML = SDLC_STAGES.map(function (stage, index) {
+        const done = appState.reviewedStages.indexOf(stage.num) !== -1;
+        return `
+          <article class="stage-summary-card ${done ? 'is-reviewed' : ''}">
+            <div class="stage-summary-head">
+              <span class="index-num">${stage.num} · <bdi dir="ltr">${stage.enTitle}</bdi></span>
+              <button type="button" class="btn ${done ? 'btn-positive' : 'btn-secondary'}" style="min-height: 44px; padding: var(--space-xs) var(--space-sm);" onclick="toggleStageReviewed('${stage.num}')">
+                ${done ? 'مُراجَعة' : 'تعليم'}
+              </button>
+            </div>
+            <h4 class="sub-heading" style="margin: 0;">${stage.title}</h4>
+            <p style="font-size: 0.9375rem; color: var(--on-surface-variant); margin: 0;">${stage.summary}</p>
+            <div style="margin-top: auto; padding-top: var(--space-sm); border-top: var(--row-rule); display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span style="font-size: 0.8125rem; color: var(--secondary); font-weight: 600;">المخرج: ${stage.outputs.split('+')[0]}</span>
+              <button type="button" class="btn btn-secondary" style="min-height: 44px; padding: var(--space-xs) var(--space-sm);" onclick="focusStageFromGrid(${index})">تفاصيل</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function getFilteredFlashcards() {
+      if (appState.fcCategory === 'all') return FLASHCARDS;
+      return FLASHCARDS.filter(function (c) {
+        return c.cat === appState.fcCategory;
+      });
+    }
+
+    function renderFlashcard() {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+
+      if (appState.fcIndex >= list.length) appState.fcIndex = 0;
+      if (appState.fcIndex < 0) appState.fcIndex = list.length - 1;
+
+      const card = list[appState.fcIndex];
+      const isMastered = appState.masteredCards.indexOf(card.id) !== -1;
+
+      const surface = document.getElementById('flashcard-surface');
+      const badge = document.getElementById('fc-badge');
+      const sideLabel = document.getElementById('fc-side-label');
+      const content = document.getElementById('fc-content');
+      const counter = document.getElementById('fc-counter');
+      const hintText = document.getElementById('fc-hint-text');
+      const masteredBadge = document.getElementById('fc-mastered-badge');
+      const masterBtn = document.getElementById('fc-master-btn');
+
+      if (surface) surface.classList.toggle('is-flipped', appState.fcFlipped);
+      if (badge) badge.textContent = card.catLabel;
+      if (counter) counter.textContent = `${appState.fcIndex + 1} / ${list.length}`;
+
+      if (sideLabel) {
+        sideLabel.textContent = appState.fcFlipped ? `الإجابة النموذجية` : `السؤال / المصطلح`;
+      }
+
+      if (content) {
+        content.className = appState.fcFlipped ? 'flashcard-a' : 'flashcard-q';
+        content.textContent = appState.fcFlipped ? card.a : card.q;
+      }
+
+      if (hintText) {
+        hintText.textContent = appState.fcFlipped
+          ? `اضغط مجدداً للعودة إلى نص السؤال`
+          : `اضغط على البطاقة أو زر «اقلب البطاقة» لعرض الإجابة`;
+      }
+
+      if (masteredBadge) {
+        masteredBadge.style.display = isMastered ? 'inline-flex' : 'none';
+      }
+
+      if (masterBtn) {
+        masterBtn.className = isMastered ? 'btn btn-positive' : 'btn btn-accent';
+        masterBtn.innerHTML = isMastered
+          ? `<i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i> متقنة (اضغط للإلغاء)`
+          : `<i data-lucide="check" width="16" height="16" aria-hidden="true"></i> تعليم كمتقنة`;
+      }
+
+      // Sync category filter active styles
+      const cats = ['all', 'concepts', 'feasibility', 'conversion', 'maintenance'];
+      cats.forEach(function (c) {
+        const btn = document.getElementById(`fc-cat-${c}`);
+        if (btn) btn.classList.toggle('is-active', appState.fcCategory === c);
+      });
+
+      refreshIcons();
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-list');
+      if (!container) return;
+
+      const letters = ['أ', 'ب', 'ج', 'د'];
+
+      let answeredCount = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+
+      const cardsHtml = QUIZ_QUESTIONS.map(function (q) {
+        const chosen = appState.quizAnswers[q.id];
+        const hasAnswered = typeof chosen === 'number';
+        const isRight = hasAnswered && chosen === q.correct;
+
+        if (hasAnswered) {
+          answeredCount += 1;
+          if (isRight) correctCount += 1;
+          else wrongCount += 1;
+        }
+
+        const shouldHide = appState.quizFilter === 'wrong' && (!hasAnswered || isRight);
+
+        const optionsHtml = q.options.map(function (optText, optIdx) {
+          let cls = 'quiz-option-btn';
+          if (hasAnswered) {
+            if (optIdx === q.correct) cls += ' is-correct';
+            else if (optIdx === chosen && chosen !== q.correct) cls += ' is-wrong';
+          }
+          return `
+            <button type="button" class="${cls}" onclick="answerQuiz('${q.id}', ${optIdx})" ${hasAnswered ? 'disabled' : ''}>
+              <span class="option-letter">${letters[optIdx]})</span>
+              <span>${optText}</span>
+            </button>
+          `;
+        }).join('');
+
+        let feedbackHtml = '';
+        if (hasAnswered) {
+          feedbackHtml = `
+            <div class="quiz-feedback is-visible ${isRight ? 'is-correct' : 'is-wrong'}">
+              <strong>${isRight ? 'إجابة صحيحة:' : 'إجابة غير دقيقة:'}</strong> ${q.explain}
+            </div>
+          `;
+        } else {
+          feedbackHtml = `<div class="quiz-feedback"></div>`;
+        }
+
+        return `
+          <article class="quiz-card ${shouldHide ? 'is-hidden' : ''}" id="card-${q.id}">
+            <h3 class="quiz-q-title">${q.q}</h3>
+            <div class="quiz-options">${optionsHtml}</div>
+            ${feedbackHtml}
+          </article>
+        `;
+      }).join('');
+
+      if (appState.quizFilter === 'wrong' && wrongCount === 0) {
+        container.innerHTML = `
+          <div class="figure-card">
+            <h3 class="sub-heading">لا توجد أخطاء لمراجعتها حالياً</h3>
+            <p>${answeredCount === 0 ? 'لم تُجب عن أي سؤال بعد. ابدأ بالإجابة عن الأسئلة ثم استخدم هذا المرشح عند الحاجة.' : 'جميع إجاباتك الحالية صحيحة!'}</p>
+            <button type="button" class="btn btn-secondary" onclick="setQuizFilter('all')">عرض كل الأسئلة</button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = cardsHtml;
+      }
+
+      const summaryEl = document.getElementById('quiz-live-summary');
+      if (summaryEl) {
+        summaryEl.textContent = `أجبت عن ${answeredCount} من ${QUIZ_QUESTIONS.length} سؤالاً · الصحيحة: ${correctCount} · الخاطئة: ${wrongCount}`;
+      }
+
+      const allBtn = document.getElementById('quiz-filter-all');
+      const wrongBtn = document.getElementById('quiz-filter-wrong');
+      if (allBtn) allBtn.classList.toggle('is-active', appState.quizFilter === 'all');
+      if (wrongBtn) wrongBtn.classList.toggle('is-active', appState.quizFilter === 'wrong');
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE HANDLERS (Hoisted function declarations)
+    // =========================================================================
+    function selectStage(index) {
+      if (index < 0 || index >= SDLC_STAGES.length) return;
+      appState.activeStage = index;
+      renderStageSpotlight();
+      persistState();
+    }
+
+    function focusStageFromGrid(index) {
+      selectStage(index);
+      const target = document.getElementById('sdlc-stages');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleStageReviewed(stageNum) {
+      const pos = appState.reviewedStages.indexOf(stageNum);
+      if (pos === -1) {
+        appState.reviewedStages.push(stageNum);
+      } else {
+        appState.reviewedStages.splice(pos, 1);
+      }
+      renderStageSpotlight();
+      renderAllStagesGrid();
+      updateHeaderMetrics();
+      persistState();
+    }
+
+    function filterComparisons(category) {
+      const blocks = document.querySelectorAll('.comparison-block');
+      blocks.forEach(function (blk) {
+        const type = blk.getAttribute('data-cmp');
+        blk.classList.toggle('is-hidden', category !== 'all' && type !== category);
+      });
+
+      const keys = ['all', 'feasibility', 'classification', 'conversion', 'maintenance'];
+      keys.forEach(function (k) {
+        const btn = document.getElementById(`cmp-filter-${k}`);
+        if (btn) btn.classList.toggle('is-active', k === category);
+      });
+    }
+
+    function setCardCategory(cat) {
+      appState.fcCategory = cat;
+      appState.fcIndex = 0;
+      appState.fcFlipped = false;
+      renderFlashcard();
+      persistState();
+    }
+
+    function flipCurrentCard() {
+      appState.fcFlipped = !appState.fcFlipped;
+      renderFlashcard();
+    }
+
+    function moveCard(delta) {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      appState.fcIndex = (appState.fcIndex + delta + list.length) % list.length;
+      appState.fcFlipped = false;
+      renderFlashcard();
+      persistState();
+    }
+
+    function toggleCardMastered() {
+      const list = getFilteredFlashcards();
+      const card = list[appState.fcIndex];
+      if (!card) return;
+      const pos = appState.masteredCards.indexOf(card.id);
+      if (pos === -1) {
+        appState.masteredCards.push(card.id);
+      } else {
+        appState.masteredCards.splice(pos, 1);
+      }
+      renderFlashcard();
+      updateHeaderMetrics();
+      persistState();
+    }
+
+    function answerQuiz(questionId, optionIdx) {
+      if (typeof appState.quizAnswers[questionId] === 'number') return;
+      appState.quizAnswers[questionId] = optionIdx;
+      renderQuiz();
+      updateHeaderMetrics();
+      persistState();
+    }
+
+    function setQuizFilter(filterMode) {
+      appState.quizFilter = filterMode;
+      renderQuiz();
+      persistState();
+    }
+
+    function resetQuiz(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `اضغط مرة أخرى لتأكيد الإعادة`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `إعادة الاختبار`;
+      appState.quizAnswers = {};
+      appState.quizFilter = 'all';
+      renderQuiz();
+      updateHeaderMetrics();
+      persistState();
+    }
+
+    // =========================================================================
+    // 5. INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          applyLoadedState(saved);
+        }
+      } catch (err) {
+        // Proceed gracefully with default initial state
+      }
+
+      // Keyboard access for SVG stage nodes
+      for (let i = 0; i < SDLC_STAGES.length; i++) {
+        const node = document.getElementById(`svg-node-${i}`);
+        if (node) {
+          node.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              selectStage(i);
+            }
+          });
+        }
+      }
+
+      renderStageSpotlight();
+      renderAllStagesGrid();
+      renderFlashcard();
+      renderQuiz();
+      updateHeaderMetrics();
+      refreshIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
